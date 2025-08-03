@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyLog Calendar</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary-color: #3b82f6; /* Tailwind blue-500 */
+        }
+        [x-cloak] { display: none; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300">
+    <!-- メインコンテナ -->
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- ヘッダー -->
+        <header class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold">StudyLog Calendar</h1>
+            <div class="flex items-center space-x-4">
+                <!-- ダークモード切り替えボタン -->
+                <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200">
+                    <span id="theme-icon-light" class="inline-block" x-cloak>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.93 19.07l1.41-1.41"/><path d="M17.66 6.34l1.41-1.41"/></svg>
+                    </span>
+                    <span id="theme-icon-dark" class="hidden" x-cloak>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    </span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 目標設定と最近の記録セクション -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <!-- 1日の目標時間設定 -->
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+                <h2 class="text-xl font-semibold mb-4">目標設定</h2>
+                <div class="flex items-center space-x-2 mb-4">
+                    <label for="daily-goal-input" class="text-sm font-medium whitespace-nowrap">今日の目標時間:</label>
+                    <input type="number" id="daily-goal-input" class="w-20 px-3 py-1 text-center border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600" value="120" min="0">
+                    <span class="text-sm text-gray-500 dark:text-gray-400">分</span>
+                </div>
+                <div class="flex justify-between items-center text-sm mb-2">
+                    <span id="daily-progress-text">今日の進捗: 0 / 120 分</span>
+                    <span id="daily-progress-percent">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+                    <div id="daily-progress-bar" class="bg-blue-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- 最近の記録 -->
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+                <h2 class="text-xl font-semibold mb-4">最近の記録</h2>
+                <div id="recent-logs-list" class="space-y-3">
+                    <!-- JavaScriptでここに最近の記録が挿入されます -->
+                    <p class="text-gray-500 dark:text-gray-400 text-sm italic">まだ記録がありません。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- カレンダー表示セクション -->
+        <section class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <button id="prev-month-btn" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <h2 id="current-month-year" class="text-2xl font-bold"></h2>
+                <button id="next-month-btn" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
+            <div class="grid grid-cols-7 text-center font-semibold text-sm mb-2">
+                <div class="text-red-500">日</div>
+                <div>月</div>
+                <div>火</div>
+                <div>水</div>
+                <div>木</div>
+                <div>金</div>
+                <div class="text-blue-500">土</div>
+            </div>
+            <div id="calendar-grid" class="grid grid-cols-7 gap-2">
+                <!-- JavaScriptでここにカレンダーの日付が挿入されます -->
+            </div>
+        </section>
+
+        <!-- 統計ビューセクション -->
+        <section class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 mb-8">
+            <h2 class="text-xl font-semibold mb-4">統計ビュー</h2>
+            <div class="flex space-x-4 mb-4">
+                <button id="view-weekly-btn" class="px-4 py-2 rounded-full bg-blue-500 text-white text-sm font-medium">週間</button>
+                <button id="view-monthly-btn" class="px-4 py-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-medium">月間</button>
+            </div>
+            <div id="stats-container">
+                <h3 id="stats-title" class="text-lg font-medium mb-2"></h3>
+                <div id="stats-bar-chart" class="space-y-2">
+                    <!-- JavaScriptでここに統計グラフが挿入されます -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 全データリセットボタン -->
+        <div class="text-center mt-8">
+            <button id="reset-data-btn" class="px-6 py-2 bg-red-500 text-white rounded-full font-medium shadow-md hover:bg-red-600 transition-colors duration-200">全データをリセット</button>
+        </div>
+
+    </div>
+
+    <!-- 記録フォームモーダル -->
+    <div id="log-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 dark:bg-opacity-70 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-2xl w-full max-w-md border border-gray-200 dark:border-gray-700">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modal-date-title" class="text-2xl font-bold"></h3>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            
+            <!-- 既存の記録表示エリア -->
+            <div id="existing-logs-container" class="mb-4 max-h-48 overflow-y-auto pr-2">
+                <h4 class="text-lg font-medium mb-2">今日の記録</h4>
+                <div id="existing-logs-list" class="space-y-3">
+                    <p class="text-gray-500 dark:text-gray-400 text-sm italic">まだ記録がありません。</p>
+                </div>
+            </div>
+
+            <hr class="my-4 border-gray-200 dark:border-gray-700">
+
+            <!-- 記録フォーム -->
+            <form id="study-log-form">
+                <div class="mb-4">
+                    <label for="study-content" class="block text-sm font-medium mb-1">勉強内容</label>
+                    <input type="text" id="study-content" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600">
+                </div>
+                <div class="mb-4">
+                    <label for="study-time" class="block text-sm font-medium mb-1">勉強時間 (分)</label>
+                    <input type="number" id="study-time" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600" min="1">
+                </div>
+                <div class="mb-4">
+                    <label for="study-tag" class="block text-sm font-medium mb-1">タグ/カテゴリ</label>
+                    <input type="text" id="study-tag" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600" placeholder="例: 数学, 英語">
+                </div>
+                <button type="submit" class="w-full py-2 px-4 bg-blue-500 text-white font-semibold rounded-lg shadow-md hover:bg-blue-600 transition-colors duration-200">記録を追加</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // =================================================================================================
+            // DOM要素の取得
+            // =================================================================================================
+            const calendarGrid = document.getElementById('calendar-grid');
+            const currentMonthYear = document.getElementById('current-month-year');
+            const prevMonthBtn = document.getElementById('prev-month-btn');
+            const nextMonthBtn = document.getElementById('next-month-btn');
+            const logModal = document.getElementById('log-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const modalDateTitle = document.getElementById('modal-date-title');
+            const studyLogForm = document.getElementById('study-log-form');
+            const studyContentInput = document.getElementById('study-content');
+            const studyTimeInput = document.getElementById('study-time');
+            const studyTagInput = document.getElementById('study-tag');
+            const existingLogsList = document.getElementById('existing-logs-list');
+            const dailyGoalInput = document.getElementById('daily-goal-input');
+            const dailyProgressBar = document.getElementById('daily-progress-bar');
+            const dailyProgressText = document.getElementById('daily-progress-text');
+            const dailyProgressPercent = document.getElementById('daily-progress-percent');
+            const recentLogsList = document.getElementById('recent-logs-list');
+            const resetDataBtn = document.getElementById('reset-data-btn');
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeIconLight = document.getElementById('theme-icon-light');
+            const themeIconDark = document.getElementById('theme-icon-dark');
+            const statsContainer = document.getElementById('stats-container');
+            const statsTitle = document.getElementById('stats-title');
+            const statsBarChart = document.getElementById('stats-bar-chart');
+            const viewWeeklyBtn = document.getElementById('view-weekly-btn');
+            const viewMonthlyBtn = document.getElementById('view-monthly-btn');
+
+            // =================================================================================================
+            // 状態管理
+            // =================================================================================================
+            let currentViewDate = new Date(); // 現在表示しているカレンダーの日付
+            let selectedDateString = null; // モーダルで選択中の日付（YYYY-MM-DD形式）
+            
+            const state = {
+                logs: {}, // 全ての勉強記録 { 'YYYY-MM-DD': [{ content, time, tag }, ...] }
+                dailyGoal: 120, // 1日の目標時間（分）
+                isDarkMode: false,
+                statsView: 'weekly', // 'weekly' or 'monthly'
+            };
+
+            // =================================================================================================
+            // ローカルストレージ関連
+            // =================================================================================================
+            const saveToLocalStorage = () => {
+                localStorage.setItem('studyLogs', JSON.stringify(state.logs));
+                localStorage.setItem('dailyGoal', state.dailyGoal);
+                localStorage.setItem('isDarkMode', state.isDarkMode);
+            };
+
+            const loadFromLocalStorage = () => {
+                const storedLogs = localStorage.getItem('studyLogs');
+                if (storedLogs) {
+                    state.logs = JSON.parse(storedLogs);
+                }
+                const storedGoal = localStorage.getItem('dailyGoal');
+                if (storedGoal) {
+                    state.dailyGoal = parseInt(storedGoal, 10);
+                }
+                const storedTheme = localStorage.getItem('isDarkMode');
+                if (storedTheme !== null) {
+                    state.isDarkMode = storedTheme === 'true';
+                }
+            };
+
+            // =================================================================================================
+            // UI表示の更新
+            // =================================================================================================
+
+            /**
+             * 指定した年と月のカレンダーを生成
+             * @param {number} year 
+             * @param {number} month (0-11)
+             */
+            const renderCalendar = (year, month) => {
+                calendarGrid.innerHTML = ''; // カレンダーをクリア
+                currentMonthYear.textContent = `${year}年 ${month + 1}月`;
+
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                const numDays = lastDay.getDate();
+
+                // 最初の日の曜日（0=日, 6=土）
+                let startDay = firstDay.getDay();
+
+                // 空のセルを挿入
+                for (let i = 0; i < startDay; i++) {
+                    const emptyCell = document.createElement('div');
+                    emptyCell.classList.add('h-14', 'text-center');
+                    calendarGrid.appendChild(emptyCell);
+                }
+
+                // 日付セルを挿入
+                for (let day = 1; day <= numDays; day++) {
+                    const date = new Date(year, month, day);
+                    const dateString = date.toISOString().split('T')[0];
+                    const logs = state.logs[dateString] || [];
+                    const totalTime = logs.reduce((sum, log) => sum + parseInt(log.time, 10), 0);
+                    
+                    const cell = document.createElement('div');
+                    cell.classList.add(
+                        'h-14', 'p-1', 'flex', 'flex-col', 'items-center', 'justify-center',
+                        'rounded-xl', 'cursor-pointer', 'hover:bg-blue-200', 'dark:hover:bg-blue-800',
+                        'relative', 'transition-colors', 'duration-200'
+                    );
+
+                    // 今日の日付をハイライト
+                    const today = new Date();
+                    if (dateString === today.toISOString().split('T')[0]) {
+                        cell.classList.add('bg-blue-100', 'dark:bg-blue-700', 'font-bold');
+                    }
+
+                    // 勉強記録がある日をハイライト
+                    if (logs.length > 0) {
+                        cell.classList.add('border-2', 'border-blue-500', 'bg-blue-50', 'dark:bg-blue-900', 'font-semibold');
+                    }
+                    
+                    const daySpan = document.createElement('span');
+                    daySpan.textContent = day;
+                    daySpan.classList.add('text-lg');
+
+                    const timeSpan = document.createElement('span');
+                    timeSpan.textContent = totalTime > 0 ? `${totalTime}分` : '';
+                    timeSpan.classList.add('text-xs', 'text-gray-500', 'dark:text-gray-400');
+                    
+                    cell.appendChild(daySpan);
+                    cell.appendChild(timeSpan);
+                    
+                    cell.addEventListener('click', () => {
+                        selectedDateString = dateString;
+                        showLogModal();
+                    });
+
+                    calendarGrid.appendChild(cell);
+                }
+            };
+            
+            /**
+             * ログモーダルを表示
+             */
+            const showLogModal = () => {
+                logModal.classList.remove('hidden');
+                updateModalContent();
+            };
+
+            /**
+             * ログモーダルを非表示
+             */
+            const hideLogModal = () => {
+                logModal.classList.add('hidden');
+                // フォームをリセット
+                studyLogForm.reset();
+            };
+
+            /**
+             * 選択された日付のログをモーダルに表示
+             */
+            const updateModalContent = () => {
+                modalDateTitle.textContent = selectedDateString;
+                existingLogsList.innerHTML = '';
+                const logs = state.logs[selectedDateString] || [];
+
+                if (logs.length === 0) {
+                    existingLogsList.innerHTML = '<p class="text-gray-500 dark:text-gray-400 text-sm italic">まだ記録がありません。</p>';
+                } else {
+                    logs.forEach(log => {
+                        const logItem = document.createElement('div');
+                        logItem.classList.add('p-3', 'bg-gray-100', 'dark:bg-gray-700', 'rounded-lg', 'flex', 'justify-between', 'items-center');
+                        logItem.innerHTML = `
+                            <div>
+                                <p class="font-medium">${log.content}</p>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">${log.time}分</p>
+                                ${log.tag ? `<span class="inline-block bg-blue-200 dark:bg-blue-600 text-blue-800 dark:text-blue-200 text-xs px-2 py-1 rounded-full mt-1">${log.tag}</span>` : ''}
+                            </div>
+                        `;
+                        existingLogsList.appendChild(logItem);
+                    });
+                }
+            };
+
+            /**
+             * 最近の記録を更新
+             */
+            const renderRecentLogs = () => {
+                recentLogsList.innerHTML = '';
+                
+                const allLogs = [];
+                for (const date in state.logs) {
+                    state.logs[date].forEach(log => {
+                        allLogs.push({ date, ...log });
+                    });
+                }
+
+                // 日付でソートし、最新の3件を取得
+                const sortedLogs = allLogs.sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 3);
+                
+                if (sortedLogs.length === 0) {
+                    recentLogsList.innerHTML = '<p class="text-gray-500 dark:text-gray-400 text-sm italic">まだ記録がありません。</p>';
+                } else {
+                    sortedLogs.forEach(log => {
+                        const logItem = document.createElement('div');
+                        logItem.classList.add('p-3', 'bg-gray-50', 'dark:bg-gray-700', 'rounded-lg', 'flex', 'justify-between', 'items-start', 'flex-col', 'shadow-sm');
+                        logItem.innerHTML = `
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">${log.date}</p>
+                            <p class="font-medium text-base">${log.content}</p>
+                            <div class="mt-2 text-sm flex items-center justify-between w-full">
+                                <span class="text-blue-500 font-bold">${log.time}分</span>
+                                ${log.tag ? `<span class="inline-block bg-blue-200 dark:bg-blue-600 text-blue-800 dark:text-blue-200 text-xs px-2 py-1 rounded-full">${log.tag}</span>` : ''}
+                            </div>
+                        `;
+                        recentLogsList.appendChild(logItem);
+                    });
+                }
+            };
+
+            /**
+             * 日々の進捗バーを更新
+             * @param {string} dateString YYYY-MM-DD
+             */
+            const updateDailyProgress = (dateString) => {
+                const todayLogs = state.logs[dateString] || [];
+                const totalTodayTime = todayLogs.reduce((sum, log) => sum + parseInt(log.time, 10), 0);
+                const goal = state.dailyGoal;
+                const percentage = goal > 0 ? Math.min(100, Math.floor((totalTodayTime / goal) * 100)) : 0;
+                
+                dailyProgressText.textContent = `今日の進捗: ${totalTodayTime} / ${goal} 分`;
+                dailyProgressPercent.textContent = `${percentage}%`;
+                dailyProgressBar.style.width = `${percentage}%`;
+            };
+
+            /**
+             * 統計ビューを更新
+             */
+            const renderStats = () => {
+                const today = new Date(currentViewDate.getFullYear(), currentViewDate.getMonth(), currentViewDate.getDate());
+                statsBarChart.innerHTML = '';
+                
+                let data = {};
+                let title = '';
+
+                if (state.statsView === 'weekly') {
+                    // 週間データ
+                    const startOfWeek = new Date(today);
+                    startOfWeek.setDate(today.getDate() - today.getDay());
+                    title = `${startOfWeek.toLocaleDateString('ja-JP')} 〜 ${new Date(startOfWeek.getFullYear(), startOfWeek.getMonth(), startOfWeek.getDate() + 6).toLocaleDateString('ja-JP')} の週間統計`;
+                    
+                    for (let i = 0; i < 7; i++) {
+                        const date = new Date(startOfWeek.getFullYear(), startOfWeek.getMonth(), startOfWeek.getDate() + i);
+                        const dateString = date.toISOString().split('T')[0];
+                        const dayName = ['日', '月', '火', '水', '木', '金', '土'][date.getDay()];
+                        const totalTime = (state.logs[dateString] || []).reduce((sum, log) => sum + parseInt(log.time, 10), 0);
+                        data[dayName] = totalTime;
+                    }
+                } else {
+                    // 月間データ
+                    const year = today.getFullYear();
+                    const month = today.getMonth();
+                    title = `${year}年 ${month + 1}月 の月間統計`;
+                    
+                    const numDays = new Date(year, month + 1, 0).getDate();
+                    for (let i = 1; i <= numDays; i++) {
+                        const date = new Date(year, month, i);
+                        const dateString = date.toISOString().split('T')[0];
+                        const totalTime = (state.logs[dateString] || []).reduce((sum, log) => sum + parseInt(log.time, 10), 0);
+                        data[i] = totalTime;
+                    }
+                }
+                
+                statsTitle.textContent = title;
+                
+                const maxTime = Object.values(data).length > 0 ? Math.max(...Object.values(data)) : 1;
+                
+                for (const key in data) {
+                    const time = data[key];
+                    const percentage = maxTime > 0 ? (time / maxTime) * 100 : 0;
+                    const barItem = document.createElement('div');
+                    barItem.classList.add('flex', 'items-center', 'space-x-2');
+                    barItem.innerHTML = `
+                        <div class="w-12 text-sm text-right">${key}</div>
+                        <div class="flex-grow bg-gray-200 dark:bg-gray-700 rounded-full h-4">
+                            <div class="bg-blue-500 h-4 rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+                        </div>
+                        <div class="w-12 text-sm text-left">${time}分</div>
+                    `;
+                    statsBarChart.appendChild(barItem);
+                }
+            };
+            
+            /**
+             * UI全体の再描画
+             */
+            const updateUI = () => {
+                const todayDateString = new Date().toISOString().split('T')[0];
+                renderCalendar(currentViewDate.getFullYear(), currentViewDate.getMonth());
+                renderRecentLogs();
+                updateDailyProgress(todayDateString);
+                renderStats();
+            };
+
+            // =================================================================================================
+            // イベントリスナー
+            // =================================================================================================
+            
+            // ページロード時の初期化
+            loadFromLocalStorage();
+            updateUI();
+            
+            // ダークモードの初期設定
+            if (state.isDarkMode) {
+                document.documentElement.classList.add('dark');
+                themeIconLight.classList.add('hidden');
+                themeIconDark.classList.remove('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeIconLight.classList.remove('hidden');
+                themeIconDark.classList.add('hidden');
+            }
+
+            // 月送りボタン
+            prevMonthBtn.addEventListener('click', () => {
+                currentViewDate.setMonth(currentViewDate.getMonth() - 1);
+                updateUI();
+            });
+            nextMonthBtn.addEventListener('click', () => {
+                currentViewDate.setMonth(currentViewDate.getMonth() + 1);
+                updateUI();
+            });
+
+            // モーダル
+            closeModalBtn.addEventListener('click', hideLogModal);
+            logModal.addEventListener('click', (e) => {
+                if (e.target.id === 'log-modal') {
+                    hideLogModal();
+                }
+            });
+
+            // 勉強記録フォーム
+            studyLogForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const content = studyContentInput.value;
+                const time = studyTimeInput.value;
+                const tag = studyTagInput.value;
+
+                if (!state.logs[selectedDateString]) {
+                    state.logs[selectedDateString] = [];
+                }
+                
+                state.logs[selectedDateString].push({
+                    content,
+                    time: parseInt(time, 10),
+                    tag
+                });
+                
+                saveToLocalStorage();
+                updateUI();
+                hideLogModal();
+            });
+
+            // 日々の目標時間入力
+            dailyGoalInput.value = state.dailyGoal;
+            dailyGoalInput.addEventListener('change', (e) => {
+                const newGoal = parseInt(e.target.value, 10);
+                if (!isNaN(newGoal) && newGoal >= 0) {
+                    state.dailyGoal = newGoal;
+                    saveToLocalStorage();
+                    const todayDateString = new Date().toISOString().split('T')[0];
+                    updateDailyProgress(todayDateString);
+                } else {
+                    e.target.value = state.dailyGoal; // 無効な入力の場合、元の値に戻す
+                }
+            });
+
+            // 全データリセット
+            resetDataBtn.addEventListener('click', () => {
+                if (window.confirm('本当にすべてのデータをリセットしますか？この操作は元に戻せません。')) {
+                    state.logs = {};
+                    state.dailyGoal = 120;
+                    state.isDarkMode = false;
+                    saveToLocalStorage();
+                    document.documentElement.classList.remove('dark');
+                    themeIconLight.classList.remove('hidden');
+                    themeIconDark.classList.add('hidden');
+                    updateUI();
+                }
+            });
+
+            // ダークモード切り替え
+            themeToggleBtn.addEventListener('click', () => {
+                state.isDarkMode = !state.isDarkMode;
+                if (state.isDarkMode) {
+                    document.documentElement.classList.add('dark');
+                    themeIconLight.classList.add('hidden');
+                    themeIconDark.classList.remove('hidden');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    themeIconLight.classList.remove('hidden');
+                    themeIconDark.classList.add('hidden');
+                }
+                saveToLocalStorage();
+            });
+
+            // 統計ビュー切り替え
+            viewWeeklyBtn.addEventListener('click', () => {
+                state.statsView = 'weekly';
+                viewWeeklyBtn.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                viewWeeklyBtn.classList.add('bg-blue-500', 'text-white');
+                viewMonthlyBtn.classList.remove('bg-blue-500', 'text-white');
+                viewMonthlyBtn.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                renderStats();
+            });
+            viewMonthlyBtn.addEventListener('click', () => {
+                state.statsView = 'monthly';
+                viewMonthlyBtn.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                viewMonthlyBtn.classList.add('bg-blue-500', 'text-white');
+                viewWeeklyBtn.classList.remove('bg-blue-500', 'text-white');
+                viewWeeklyBtn.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                renderStats();
+            });
+        });
+    </script>
+</body>
+</html>
